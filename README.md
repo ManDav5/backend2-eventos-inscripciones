@@ -6,6 +6,7 @@ Este repositorio es un trabajo en desarrollo y posteriormente presentará una es
 - **Node.js** (v20+)
 - **Express** (Framework HTTP y ruteo modular)
 - **Mongoose** (ODM para conexión y modelado en MongoDB Atlas)
+- **Bcrypt** (Librería de Hashing de contraseñas de usuarios)
 ---
 ## 📁 Estructura del proyecto
 El proyecto sigue una arquitectura en capas con separación de responsabilidades:
@@ -34,7 +35,7 @@ El proyecto sigue una arquitectura en capas con separación de responsabilidades
 │   ├── services/           # Lógica de negocio
 │   │   ├── events.service.js
 │   │   └── sessions.service.js
-│   ├── utils/           # Próximamente
+│   ├── utils/           # funciones utilitarias re utilizables
 │   ├── app.js              # Configuración y middlewares de Express
 │   └── server.js           # Punto de entrada, conexión a BD y arranque del servidor
 ├── .env.example            # Plantilla de variables de entorno requeridas
@@ -65,12 +66,61 @@ npm run dev
 
 Modo producción:
 ```bash
-npm start
+npm start # Modo aún no habilitado, pero se mantiene para respetar la arquitectura profesional.
 ```
 
-## 🩺 Endpoints iniciales
+## 🩺 Endpoints de la API
+
+### Endpoints iniciales
 
 - `GET /api/health` -> Chequeo de estado del servidor
 - `/api/events` -> Router base de eventos
 - `/api/session` -> Router base de sesiones
+
+### Autenticación y Sesiones (`/api/sessions`)
+* **POST `/api/sessions/register`**
+  * **Descripción:** Registra un nuevo usuario en la plataforma.
+  * **Body (JSON):**
+    ```json
+    {
+      "first_name": "Manuel",
+      "last_name": "Test",
+      "email": "manuel@test.com",
+      "password": "password123"
+    }
+    ```
+  * **Respuestas:**
+    * `201 Created`: Usuario creado exitosamente.
+    * `400 Bad Request`: Faltan campos obligatorios o formato inválido.
+    * `409 Conflict`: El email ya se está registrado.
+* **POST `/api/sessions/login`**
+  * **Descripción:** Inicia sesión, valida credenciales y genera la cookie con JWT.
+  * **Body (JSON):**
+    ```json
+    {
+      "email": "manuel@test.com",
+      "password": "password123"
+    }
+    ```
+  * **Respuestas:**
+    * `200 OK`: Login exitoso (setea cookie `token`).
+    * `400/401`: Credenciales inválidas.
+
+### Eventos (`/api/events`)
+* **POST `/api/events/createEvent`**
+  * **Descripción:** Crea un nuevo evento en la plataforma.
+  * **Body (JSON):**
+    ```json
+    {
+      "title": "Nombre del evento",
+      "description": "Descripción del evento",
+      "date": "2026-12-01",
+      "location": "Lugar o enlace",
+      "capacity": "Aforo"
+    }
+    ```
+  * **Respuestas:**
+    * `201 Created`: Evento registrado exitosamente.
+    * `400 Bad Request`: Error en los datos enviados.
+
 
