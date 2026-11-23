@@ -7,8 +7,21 @@ class SessionsRepository{
     };
 
     async register(userData){
+        const normalizedEmail = userData.email.trim().toLowerCase();
+
+        const existingUser = await this.dao.find(normalizedEmail);
+        if (existingUser){
+            const error = new Error ("El email ya está registrado");
+            error.statusCode = 409;
+            throw error;
+        };
+
         userData.password = await hashPassword(userData.password);
-        return await this.dao.create(userData);
+        return await this.dao.create({
+            ...userData,
+            email: normalizedEmail,
+            role:'user'
+        });
     };
 
     async login(userData){
