@@ -10,7 +10,7 @@ export function validateRegister(req, res, next){
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
-        return res.status(400).json({ status: "error", meesage: "El formato del email es inválido"});
+        return res.status(400).json({ status: "error", message: "El formato del email es inválido"});
     };
 
     if (password.length < 6){
