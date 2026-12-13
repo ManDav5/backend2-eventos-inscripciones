@@ -1,12 +1,13 @@
 # Plataforma de Eventos e Inscripciones - Backend II
-Base arquitectónica inicial y modular para la API REST de la plataforma de gestión de eventos e inscripciones, desarrollada en Node.js y Express con persistencia en MongoDB Atlas.
-Este repositorio es un trabajo en desarrollo y posteriormente presentará una estructura con más capas y código más complejo.
+API de gestión de eventos e inscripciones, desarrollada en Node.js y Express con persistencia en MongoDB Atlas.
+Este repositorio es un trabajo en desarrollo.
 ---
 ## 🛠️ Tecnologías y dependencias
 - **Node.js** (v20+)
 - **Express** (Framework HTTP y ruteo modular)
 - **Mongoose** (ODM para conexión y modelado en MongoDB Atlas)
 - **Bcrypt** (Librería de Hashing de contraseñas de usuarios)
+- **Jsonwebtoken** (Generación y validación de tokens (JWT) para proteger rutas y gestionar sesiones.)
 ---
 ## 📁 Estructura del proyecto
 El proyecto sigue una arquitectura en capas con separación de responsabilidades:
@@ -22,7 +23,9 @@ El proyecto sigue una arquitectura en capas con separación de responsabilidades
 │   │   ├── events.dao.js
 │   │   └── users.dao.js
 │   ├── middlewares/        # Middlewares de aplicación y validación
+│   │   ├── auth.middleware.js
 │   │   ├── errorHandler.middleware.js
+│   │   ├── validation.middleware.js
 │   ├── models/             # Esquemas y modelos de Mongoose
 │   │   ├── event.model.js
 │   │   └── user.model.js
@@ -36,6 +39,8 @@ El proyecto sigue una arquitectura en capas con separación de responsabilidades
 │   │   ├── events.service.js
 │   │   └── sessions.service.js
 │   ├── utils/           # funciones utilitarias re utilizables
+│   │   ├── hash.util.js
+│   │   ├── jwt.util.js
 │   ├── app.js              # Configuración y middlewares de Express
 │   └── server.js           # Punto de entrada, conexión a BD y arranque del servidor
 ├── .env.example            # Plantilla de variables de entorno requeridas
@@ -55,6 +60,8 @@ npm install
 ```env
 PORT=8080
 MONGO_URI=mongodb+srv://<usuario>:<password>@<cluster>.mongodb.net/<database>?retryWrites=true&w=majority
+NODE_ENV=development
+JWT_SECRET=tu_clave_secreta
 ```
 
 ## 🚀 Ejecución
@@ -80,6 +87,7 @@ npm start # Modo aún no habilitado, pero se mantiene para respetar la arquitect
 ### Autenticación y Sesiones (`/api/sessions`)
 * **POST `/api/sessions/register`**
   * **Descripción:** Registra un nuevo usuario en la plataforma.
+  * **Acceso:** Público
   * **Body (JSON):**
     ```json
     {
@@ -94,7 +102,8 @@ npm start # Modo aún no habilitado, pero se mantiene para respetar la arquitect
     * `400 Bad Request`: Faltan campos obligatorios o formato inválido.
     * `409 Conflict`: El email ya se está registrado.
 * **POST `/api/sessions/login`**
-  * **Descripción:** Inicia sesión, valida credenciales y genera la cookie con JWT.
+  * **Descripción:** Valida credenciales, genera el JSON Web Token y setea la cookie segura.
+  * **Acceso:** Público
   * **Body (JSON):**
     ```json
     {
@@ -104,7 +113,21 @@ npm start # Modo aún no habilitado, pero se mantiene para respetar la arquitect
     ```
   * **Respuestas:**
     * `200 OK`: Login exitoso (setea cookie `token`).
-    * `400/401`: Credenciales inválidas.
+    * `400 Bad Request`: Faltan campos obligatorios (email o contraseña vacíos).
+    * `401 Unauthorized`: Credenciales inválidas (usuario no encontrado o contraseña incorrecta).
+* **GET `/api/sessions/current`**
+  * **Descripción:** Retorna los datos del usuario autenticado a partir del JWT contenido en la cookie.
+  * **Acceso:** Público
+  * **Headers:** No requiere Bearer manual; extrae el token directamente de la cookie.
+  * **Respuestas:**
+    * `200 OK`: Devuelve el payload del usuario autenticado (id, email, role).
+    * `401 Unauthorized`: No hay sesión activa o el token es inválido/expiró.
+* **POST `/api/sessions/logout`**
+  * **Descripción:** Cierra la sesión activa eliminando la cookie del cliente.
+  * **Acceso:** Privado (requiere cookieTokenUser).
+  * **Respuestas:**
+    * `200 OK`: Sesión cerrada exitosamente (cookie limpiada).
+    * `401 Unauthorized`: No hay una sesión activa para cerrar.
 
 ### Eventos (`/api/events`)
 * **POST `/api/events/createEvent`**
