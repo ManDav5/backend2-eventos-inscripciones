@@ -9,5 +9,7 @@ const getRequiredEnv = (key) => {
 export const envConfig ={
     port: Number(getRequiredEnv('PORT')),
     mongoUri: getRequiredEnv('MONGO_URI'),
+    jwtSecret: getRequiredEnv('JWT_SECRET'),
+    nodeEnv: getRequiredEnv('NODE_ENV')
 };
 
