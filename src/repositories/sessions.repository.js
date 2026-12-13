@@ -26,9 +26,17 @@ class SessionsRepository{
 
     async login(userData){
         const user = await this.dao.find(userData.email);
-        if (user == null) throw new Error ("Credenciales inválidas")
+        if (!user) {
+            const error = new Error ("Credenciales inválidas");
+            error.statusCode = 401;
+            throw error;
+        }
         const verifiedPassword = await verifyPassword(userData.password, user.password);
-        if (!verifiedPassword) throw new Error ("Credenciales inválidas");
+        if (!verifiedPassword) {
+            const error = new Error ("Credenciales inválidas");
+            error.statusCode = 401;
+            throw error;
+        }
         return user;
     }
 };
