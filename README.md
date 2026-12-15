@@ -117,7 +117,7 @@ npm start # Modo aún no habilitado, pero se mantiene para respetar la arquitect
     * `401 Unauthorized`: Credenciales inválidas (usuario no encontrado o contraseña incorrecta).
 * **GET `/api/sessions/current`**
   * **Descripción:** Retorna los datos del usuario autenticado a partir del JWT contenido en la cookie.
-  * **Acceso:** Público
+  * **Acceso:** Privado
   * **Headers:** No requiere Bearer manual; extrae el token directamente de la cookie.
   * **Respuestas:**
     * `200 OK`: Devuelve el payload del usuario autenticado (id, email, role).
