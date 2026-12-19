@@ -9,7 +9,7 @@ const cookieOptions = {
 
 export async function register(req,res,next) {
     try{
-        const newUser = await SessionsService.register(req.body);
+        // const newUser = await SessionsService.register(req.body);
         res.status(201).json({
             status: 'success',
             message: 'Usuario creado',
@@ -26,24 +26,14 @@ export async function register(req,res,next) {
 };
 
 export async function login(req,res,next) {
+    const { token, user } = req.user
     try{
-        const {email, password} = req.body;    
-        const user = await SessionsService.login({email: email, password});
-        if (!user){
-            return res.status(401).json({status: "error", message: "Credenciales inválidas"});
-        }
-        const tokenUser = {
-            id: user._id,
-            email: user.email,
-            role: user.role,
-        }
-        const token = generateToken(tokenUser)
-        res.cookie("cookieTokenUser", token, {...cookieOptions, maxAge: 60 * 60 * 1000})
-        .status(200)
+        return res.status(200)
+        .cookie("cookieTokenUser", token, {...cookieOptions, maxAge: 60 * 60 * 1000})
         .json({
             status: 'success',
             message: 'Bienvenido',
-            payload: tokenUser
+            payload: user
         })
     } catch(error){
         next (error);
