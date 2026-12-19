@@ -1,15 +1,15 @@
 import passport from "passport";
-import { generateToken } from "../utils/jwt.util.js";
 import { Strategy as JWTStrategy } from "passport-jwt";
 import { Strategy as LocalStrategy } from "passport-local";
 import SessionsService from "../services/sessions.service.js";
 import { envConfig } from "./env.config.js";
 
 function cookieExtractor(req){
+    let token = null;
     if(req && req.cookies){
-        const token = req.cookies["cookieTokenUser"]
-        return token;
+        token = req.cookies["cookieTokenUser"]
     }
+    return token;
 };
 
 const registerConfig = {
@@ -40,13 +40,7 @@ async function loginCallback(username, password, done){
         if (!user){
             return done(null, false, { message:"Credenciales inválidas" });
         }; 
-        const tokenUser = {
-            id: user._id,
-            email: user.email,
-            role: user.role,
-        }
-        const token = generateToken(tokenUser)
-        return done(null, {token, user:tokenUser});    
+        return done(null, user);    
     } catch(error){
         done(error, false);
     }
