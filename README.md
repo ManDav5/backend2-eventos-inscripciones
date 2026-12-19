@@ -7,7 +7,11 @@ Este repositorio es un trabajo en desarrollo.
 - **Express** (Framework HTTP y ruteo modular)
 - **Mongoose** (ODM para conexión y modelado en MongoDB Atlas)
 - **Bcrypt** (Librería de Hashing de contraseñas de usuarios)
+- **cookie-parser** (Middleware para analizar y gestionar las cookies entrantes en las peticiones HTTP)
 - **Jsonwebtoken** (Generación y validación de tokens (JWT) para proteger rutas y gestionar sesiones.)
+- **passport** (Middleware de autenticación modular para Node.js. La arquitectura del sistema lo deja preparado para proveedores externos)
+- **passport-local** (Estrategia de Passport para autenticación mediante credenciales locales de usuario y contraseña)
+- **passport-jwt** (Estrategia de Passport para validar y extraer tokens JWT desde las cookies)
 ---
 ## 📁 Estructura del proyecto
 El proyecto sigue una arquitectura en capas con separación de responsabilidades:
@@ -16,6 +20,7 @@ El proyecto sigue una arquitectura en capas con separación de responsabilidades
 │   ├── config/             # Configuración de variables de entorno y base de datos
 │   │   ├── database.config.js
 │   │   └── env.config.js
+│   │   └── passport.config.js
 │   ├── controllers/        # Controladores (manejo de req / res)
 │   │   ├── events.controller.js
 │   │   └── sessions.controller.js
@@ -23,8 +28,8 @@ El proyecto sigue una arquitectura en capas con separación de responsabilidades
 │   │   ├── events.dao.js
 │   │   └── users.dao.js
 │   ├── middlewares/        # Middlewares de aplicación y validación
-│   │   ├── auth.middleware.js
 │   │   ├── errorHandler.middleware.js
+│   │   ├── passport.middleware.js
 │   │   ├── validation.middleware.js
 │   ├── models/             # Esquemas y modelos de Mongoose
 │   │   ├── event.model.js
