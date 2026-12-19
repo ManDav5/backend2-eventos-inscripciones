@@ -5,7 +5,7 @@ function handleCustomCallback(req, next) {
         if (err) return next(err);
         if(!user) {
             const message = info?.message || (typeof info === "string" ? info: "No autenticado");
-            const authError = new Error = newError(message);
+            const authError = new Error(message);
             authError.statusCode=401;
             return next(authError);
         }
